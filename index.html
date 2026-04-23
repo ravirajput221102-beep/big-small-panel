@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R RAJPUT - Premium Wingo Predictor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1b0033, #090014 60%, #05000d);
+      color: white;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeIn 0.8s ease;
+    }
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 0 20px rgba(255, 0, 255, 0.25);
+      margin-bottom: 16px;
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 10px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #ff00cc, #00f7ff, #ffe600);
+      box-shadow: 0 0 25px rgba(255,255,255,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: #111;
+    }
+    .brand h1 {
+      font-size: 2rem;
+      font-weight: bold;
+      background: linear-gradient(90deg, #ffdc4d, #ff00cc, #00f7ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 10px rgba(255,255,255,0.15);
+    }
+    .timer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .countdown {
+      color: #00f7ff;
+      font-weight: bold;
+      text-shadow: 0 0 10px #00f7ff;
+    }
+    .period {
+      font-size: 0.9rem;
+      color: #ddd;
+      margin-top: 4px;
+      text-align: center;
+    }
+    .prediction {
+      text-align: center;
+      margin-top: 10px;
+    }
+    .prediction-type {
+      font-size: 2.4rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+      text-shadow: 0 0 18px rgba(255,255,255,0.35);
+    }
+    .big { color: #00ff99; text-shadow: 0 0 16px #00ff99; }
+    .small { color: #ff4de1; text-shadow: 0 0 16px #ff4de1; }
+    .balls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .ball {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(135deg, #ff0088, #6a00ff);
+      box-shadow: 0 0 18px rgba(255, 0, 170, 0.55);
+    }
+    .status {
+      color: #ffe600;
+      font-weight: bold;
+      text-shadow: 0 0 8px #ffe600;
+    }
+    .history-title {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      color: #00f7ff;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.9rem;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand">
+      <div class="icon">R</div>
+      <h1>R RAJPUT</h1>
+    </div><div class="card">
+  <div class="timer">
+    <div>1-Minute Live Prediction</div>
+    <div class="countdown" id="countdown">60s</div>
+  </div>
+  <div class="period" id="period">Period: --</div>
+
+  <div class="prediction">
+    <div class="prediction-type" id="predictionType">--</div>
+    <div class="balls" id="balls"></div>
+    <div class="status">Prediction Locked</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="history-title">Last 10 Predictions</div>
+  <div id="history"></div>
+</div>
+
+  </div>  <script>
+    const history = [];
+
+    function getUTCPeriod() {
+      const now = new Date();
+      const year = now.getUTCFullYear();
+      const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(now.getUTCDate()).padStart(2, '0');
+      const totalMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+      return `${year}${month}${day}1000${10001 + totalMinutes}`;
+    }
+
+    function seededRandom(seed) {
+      let x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    }
+
+    function generatePrediction(period) {
+      const seed = Number(period.slice(-6));
+      const rand = seededRandom(seed);
+      const type = rand > 0.5 ? 'BIG' : 'SMALL';
+      const pool = type === 'BIG' ? [5,6,7,8,9] : [0,1,2,3,4];
+      const first = pool[Math.floor(seededRandom(seed + 1) * pool.length)];
+      let second = pool[Math.floor(seededRandom(seed + 2) * pool.length)];
+      if (second === first) second = pool[(pool.indexOf(first) + 2) % pool.length];
+      return { type, nums: [first, second] };
+    }
+
+    function render(period, prediction) {
+      document.getElementById('period').innerText = `Period: ${period}`;
+      const typeEl = document.getElementById('predictionType');
+      typeEl.innerText = prediction.type;
+      typeEl.className = `prediction-type ${prediction.type.toLowerCase()}`;
+
+      const balls = document.getElementById('balls');
+      balls.innerHTML = prediction.nums.map(n => `<div class='ball'>${n}</div>`).join('');
+
+      const existing = history.find(h => h.period === period);
+      if (!existing) {
+        history.unshift({ period, prediction });
+        if (history.length > 10) history.pop();
+      }
+      const historyEl = document.getElementById('history');
+      historyEl.innerHTML = history.map(h => `
+        <div class='history-item'>
+          <span>${h.period}</span>
+          <span>${h.prediction.type} (${h.prediction.nums.join(', ')})</span>
+        </div>`).join('');
+    }
+
+    function tick() {
+      const now = new Date();
+      const seconds = now.getUTCSeconds();
+      const remaining = 59 - seconds;
+      document.getElementById('countdown').innerText = `${remaining}s`;
+
+      if (remaining <= 5 && remaining >= 0 && remaining !== lastSecond) {
+        try { playBeep(600 + remaining * 60, 100); } catch(e) {}
+        lastSecond = remaining;
+      }
+
+      const period = getUTCPeriod();
+      const prediction = generatePrediction(period);
+      render(period, prediction);
+
+      if (period !== lastPeriod) {
+        try { playBeep(1200, 180); } catch(e) {}
+        setTimeout(() => animatePrediction(), 50);
+        lastPeriod = period;
+      }
+    }
+
+    function startTimer() {
+      tick();
+      const delay = 1000 - (Date.now() % 1000);
+      setTimeout(() => {
+        tick();
+        setInterval(tick, 1000);
+      }, delay);
+    }
+
+    window.addEventListener('load', startTimer);
+  
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq = 880, duration = 120) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration / 1000);
+    }
+
+    let lastSecond = null;
+    let lastPeriod = null;
+
+    function animatePrediction() {
+      const typeEl = document.getElementById('predictionType');
+      const balls = document.querySelectorAll('.ball');
+      typeEl.animate([
+        { transform: 'scale(0.8)', opacity: 0.4 },
+        { transform: 'scale(1.1)', opacity: 1 },
+        { transform: 'scale(1)', opacity: 1 }
+      ], { duration: 600, easing: 'ease-out' });
+      balls.forEach((ball, i) => {
+        ball.animate([
+          { transform: 'translateY(-20px) scale(0.7)', opacity: 0 },
+          { transform: 'translateY(5px) scale(1.1)', opacity: 1 },
+          { transform: 'translateY(0) scale(1)', opacity: 1 }
+        ], { duration: 500 + i * 150, easing: 'ease-out' });
+      });
+    }
+
+    function tick() {
+      const now = new Date();
+      const seconds = now.getUTCSeconds();
+      const remaining = 60 - seconds;
+      document.getElementById('countdown').innerText = `${remaining}s`;
+
+      if (remaining <= 5 && remaining !== lastSecond) {
+        playBeep(600 + remaining * 60, 100);
+        lastSecond = remaining;
+      }
+
+      const period = getUTCPeriod();
+      const prediction = generatePrediction(period);
+      render(period, prediction);
+
+      if (period !== lastPeriod) {
+        playBeep(1200, 180);
+        animatePrediction();
+        lastPeriod = period;
+      }
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script></body>
+</html>
